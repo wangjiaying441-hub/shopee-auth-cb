@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shopee 授权回调接收页（纯本地私有）</title>
+<style>
+  body {
+    font-family: "Microsoft YaHei", -apple-system, sans-serif;
+    background: #f5f7fa;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    max-width: 620px;
+    width: 100%;
+    padding: 32px;
+    border-top: 5px solid #ee4d2d;
+  }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  .sub { font-size: 13px; color: #6b7280; margin-bottom: 22px; line-height: 1.6; }
+  .box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+    word-break: break-all;
+    font-family: Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  .label { font-weight: 700; color: #334155; font-family: "Microsoft YaHei", sans-serif; }
+  .val { color: #0f172a; }
+  .ok { color: #15803d; font-weight: 700; }
+  .warn { color: #b45309; font-weight: 700; }
+  button {
+    background: #ee4d2d;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+  button:hover { background: #d73d1f; }
+  .tip { font-size: 12px; color: #64748b; margin-top: 14px; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Shopee 私有授权回调页</h1>
+    <div class="sub">纯前端静态页面，仅在您自己的浏览器本地解析地址栏参数，<b>不向任何第三方或服务器传输数据</b>。</div>
+    <div id="status" class="sub"></div>
+    <div class="box" id="result">正在解析地址栏参数...</div>
+    <button id="copyBtn" onclick="copyPayload()">一键复制授权参数（粘贴给本地脚本）</button>
+    <div class="tip">提示：授权码 code 有效期约 10 分钟，复制后请尽快完成本地换取 Token。</div>
+  </div>
+<script>
+  const p = new URLSearchParams(window.location.search);
+  const code = p.get('code') || '';
+  const shop_id = p.get('shop_id') || '';
+  const main_account_id = p.get('main_account_id') || '';
+  const payload = JSON.stringify({ code, shop_id, main_account_id }, null, 2);
+
+  const st = document.getElementById('status');
+  const res = document.getElementById('result');
+  if (code) {
+    st.innerHTML = '<span class="ok">✅ 已成功收到 Shopee 授权回调！请点击下方按钮复制参数：</span>';
+    res.innerHTML =
+      '<div><span class="label">code：</span><span class="val">' + code + '</span></div>' +
+      (shop_id ? '<div><span class="label">shop_id：</span><span class="val">' + shop_id + '</span></div>' : '') +
+      (main_account_id ? '<div><span class="label">main_account_id：</span><span class="val">' + main_account_id + '</span></div>' : '');
+  } else {
+    st.innerHTML = '<span class="warn">⏳ 当前尚未收到授权参数（正常状态，页面已部署就绪）。</span>';
+    res.textContent = '请在 Shopee 开放平台或本地脚本发起授权，完成确认后会自动跳回本页并显示 code。';
+  }
+
+  function copyPayload() {
+    if (!code) { alert('当前还没有 code，请先点击授权链接完成确认。'); return; }
+    navigator.clipboard.writeText(payload).then(() => {
+      document.getElementById('copyBtn').textContent = '✅ 已复制！现在切回对话/脚本粘贴即可';
+    }).catch(() => {
+      prompt('请手动复制以下内容：', payload);
+    });
+  }
+</script>
+</body>
+</html>
